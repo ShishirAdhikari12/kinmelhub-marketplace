@@ -49,6 +49,7 @@ class ProductVariationTypes extends EditRecord
                                     ->multiple()
                                     ->openable()
                                     ->openable()
+                                    ->disk('public')
                                     ->panelLayout('grid')
                                     ->collection('images')
                                     ->reorderable()

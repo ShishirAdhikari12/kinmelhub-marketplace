@@ -114,6 +114,7 @@ class ProductVariations extends EditRecord
                 $product['quantity'] = $existingEntry['quantity'];
                 $product['price'] = $existingEntry['price'];
             } else {
+                $product['id'] = null;
                 $product['quantity'] = $defaultQuantity;
                 $product['price'] = $defaultPrice;
             }

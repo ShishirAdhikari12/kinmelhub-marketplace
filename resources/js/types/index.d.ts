@@ -24,7 +24,7 @@ export type VariationTypeOption = {
 export type VariationType = {
     id: number;
     name: string;
-    type: 'select' | 'radio' | 'image';
+    type: 'Select' | 'Radio' | 'Image';
     options: VariationTypeOption[];
 }
 
@@ -49,7 +49,7 @@ export type Product = {
     variationTypes: VariationType[];
     variations: Array<{
         id: number;
-        variation_types_option_ids: number[];
+        variation_type_option_ids: number[];
         quantity: number;
         price: number;
     }>

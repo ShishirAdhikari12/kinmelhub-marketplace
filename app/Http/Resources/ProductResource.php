@@ -48,7 +48,7 @@ class ProductResource extends JsonResource
                         return [
                             'id' => $option->id,
                             'name' => $option->name,
-                            'images' => $this->getMedia('images')->map(function ($image) {
+                            'images' => $option->getMedia('images')->map(function ($image) {
                                 return [
                                     'id' => $image->id,
                                     'thumb' => $image->getUrl('thumb'),
