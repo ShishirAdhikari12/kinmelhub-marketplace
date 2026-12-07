@@ -119,7 +119,10 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
             <div className="flex gap-2 mb-4">
               {type.options.map(option => (
                 <div onClick={() => chooseOption(type.id, option)} key={option.id}>
-                  {option.images && <img src={option.images[0].thumb} alt="option" className={'w-[50px] ' + (selectedOptions[type.id]?.id === option.id ? 'outline outline-4 outline-primary' : '')} />}
+                  {option.images[0] ?
+                    <img src={option.images[0].thumb} alt={option.name} className={'w-[50px] ' + (selectedOptions[type.id]?.id === option.id ? 'outline outline-4 outline-primary' : '')} />
+                    : <span>{option.name}</span>
+                  }
                 </div>
               ))}
             </div>
