@@ -7,9 +7,7 @@ import { Head, router, useForm, usePage } from "@inertiajs/react"
 import React, { useEffect, useMemo, useState } from "react";
 
 const Show = ({ product, variationOptions }: { product: Product, variationOptions: number[] }) => {
-  // console.log(product, variationOptions);
-  // console.log(product.variations);
-  console.log("vvvv", product.variationTypes);
+  // console.log(variationOptions);
 
   const form = useForm<{
     option_ids: Record<string, number>;
@@ -112,6 +110,7 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
   }
 
   const renderProductVariationTypes = () => {
+    // console.log(product.variationTypes)
     return (
       product.variationTypes.map((type, i) => (
         <div key={type.id}>
