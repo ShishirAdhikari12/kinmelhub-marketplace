@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Image } from "@/types";
 
 type Props = {
@@ -7,6 +7,7 @@ type Props = {
 
 const Carousel = ({ images }: Props) => {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const scrollTo = (index: number) => {
     if (!carouselRef.current) return;
@@ -17,6 +18,8 @@ const Carousel = ({ images }: Props) => {
       left: item.offsetLeft,
       behavior: "smooth",
     });
+
+    setActiveIndex(index);
   };
 
   return (
@@ -28,28 +31,31 @@ const Carousel = ({ images }: Props) => {
             key={image.id}
             type="button"
             onClick={() => scrollTo(i)}
-            className="border-2 hover:border-blue-500"
+            className={`overflow-hidden rounded-md border-2 transition-all duration-200 ${
+              activeIndex === i
+                ? "border-primary ring-primary/30 ring-2"
+                : "border-base-300 hover:border-primary"
+            }`}
           >
             <img
               src={image.thumb}
               alt={`Thumbnail ${i + 1}`}
-              className="w-[50px] aspect-square object-cover"
+              className={`aspect-square w-[50px] object-cover transition-opacity ${
+                activeIndex === i ? "opacity-100" : "opacity-70 hover:opacity-100"
+              }`}
             />
           </button>
         ))}
       </div>
 
       {/* Carousel */}
-      <div
-        ref={carouselRef}
-        className="carousel w-full scroll-smooth"
-      >
+      <div ref={carouselRef} className="carousel w-full scroll-smooth">
         {images.map((image) => (
           <div key={image.id} className="carousel-item w-full">
             <img
               src={image.large}
               alt=""
-              className="w-full aspect-square object-cover"
+              className="aspect-square w-full object-cover"
             />
           </div>
         ))}
