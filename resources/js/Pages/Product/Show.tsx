@@ -222,7 +222,8 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
             {renderAddToCartButton()}
 
             <b className="text-xl">About the Item</b>
-            <div className="wysiwyg-output"
+            <div
+              className="prose max-w-none dark:prose-invert"
               dangerouslySetInnerHTML={{ __html: product.description }} />
           </div>
         </div>
