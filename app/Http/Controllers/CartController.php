@@ -22,7 +22,18 @@ class CartController extends Controller
      */
     public function store(Request $request, Product $product, CartService $cartService)
     {
-        //
+        $request->mergeIfMissing([
+            'quantity' => 1
+        ]);
+
+        $data = $request->validate([
+            'option_ids' => ['nullable', 'array'],
+            'quantity' => ['required', 'integer', 'min:1']
+        ]);
+
+        $cartService->addItemToCart($product, $data['quantitty'], $data['option_ids']);
+
+        return back()->with('success', 'Product added to cart successfully!');
     }
 
 
@@ -32,7 +43,16 @@ class CartController extends Controller
      */
     public function update(Request $request, Product $product, CartService $cartService)
     {
-        //
+        $request->validate([
+            'quantity' => ['required', 'integer', 'min:1']
+        ]);
+
+        $optionIds = $request->input('option_ids');
+        $quantity = $request->input('quantity');
+
+        $cartService->updateItemQuantity($product->id, $quantity, $optionIds);
+
+        return back()->with('success', 'Quantity was updated');
     }
 
     /**
@@ -40,6 +60,10 @@ class CartController extends Controller
      */
     public function destroy(Request $request, Product $product, CartService $cartService)
     {
-        //
+        $optionIds = $request->input('option_ids');
+
+        $cartService->removeItemFromCart($product->id, $optionIds);
+
+        return back()->with('success', 'Product was removed from cart.');
     }
 }
