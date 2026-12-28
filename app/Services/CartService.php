@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\VariationTypeOption;
 use Illuminate\Support\Facades\Auth;
@@ -104,22 +105,45 @@ class CartService
     public function getTotalQuantity(): int
     {
         $totalQuantity = 0;
+        foreach ($this->getCartItems() as $item) {
+            $totalQuantity += $item['quantity'];
+        }
 
+        return $totalQuantity;
     }
 
     public function getTotalPrice(): float
     {
+        $total = 0;
+        foreach ($this->getCartItems() as $item) {
+            $total += $item['quantity'] * $item['price'];
+        }
+
+        return $total;
 
     }
 
     protected function updateItemQuantityInDatabase(int $productId, int $quantity, array $optionIds): void
     {
+        $userId = Auth::id();
+        $cartItem = CartItem::where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->where('variation_type_option_ids', json_encode($optionIds))
+            ->first();
 
+        if ($cartItem) {
+            $cartItem->update([
+                'quantity' => $quantity,
+            ]);
+        }
     }
 
     protected function updateItemQuantityInCookies(int $productId, int $quantity, array $optionIds): void
     {
+        $cartItems = $this->getCartItemsFromCookies();
+        ksort($optionIds);
 
+        $itemKey = $productId . '_' . json_encode($optionIds);
     }
 
     protected function saveItemToDatabase(int $productId, int $quantity, float $price, array $optionIds): void
