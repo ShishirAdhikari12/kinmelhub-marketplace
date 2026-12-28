@@ -49,6 +49,8 @@ class HandleInertiaRequests extends Middleware
             ],
 
             'success' => session('success'),
+            'totalPrice' => $totalPrice,
+            'totalQuantity' => $totalQuantity,
             'cartItems' => $cartItems,
         ];
     }
