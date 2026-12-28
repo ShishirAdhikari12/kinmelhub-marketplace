@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\VariationType;
 use App\Models\VariationTypeOption;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cookie;
 
 class CartService
 {
@@ -17,16 +20,39 @@ class CartService
 
     public function addItemToCart(Product $product, int $quantity = 1, $optionIds = null)
     {
+        if($optionIds === null) {
+            $optionIds = $product->variationTypes
+            ->mapWithKeys(fn(VariationType $type) => [$type->id => $type->options[0]?->id])
+            ->toArray();
+        }
+
+        $price = $product->getPriceForOptions($optionIds);
+
+        if (Auth::check()) {
+            $this->saveItemToDatabase($product->id, $quantity, $price, $optionIds);
+        } else {
+            $this->saveItemToCookies($product->id, $quantity, $price, $optionIds);
+        }
 
     }
 
     public function updateItemQuantity(int $productId, int $quantity, $optionIds = null)
     {
+        if(Auth::check()) {
+            $this->updateItemQuantityInDatabase($productId, $quantity, $optionIds);
+        } else {
+            $this->updateItemQuantityInCookies($productId, $quantity, $optionIds);
+        }
 
     }
 
     public function removeItemFromCart(int $productId, $optionIds = null)
     {
+        if(Auth::check()) {
+            $this->removeItemFromDatabase($productId, $optionIds);
+        } else {
+            $this->removeItemFromCookies($productId, $optionIds);
+        }
 
     }
 
@@ -144,29 +170,104 @@ class CartService
         ksort($optionIds);
 
         $itemKey = $productId . '_' . json_encode($optionIds);
+
+        if (isset($cartItems[$itemKey])) {
+            $cartItems[$itemKey]['quantity'] = $quantity;
+        }
+        Cookie::queue(self::COOKIE_NAME, json_encode($cartItems), self::COOKIE_LIFETIME);
     }
 
     protected function saveItemToDatabase(int $productId, int $quantity, float $price, array $optionIds): void
     {
+        $userId = Auth::id();
+        ksort($optionIds);
 
+        $cartItem = CartItem::where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->where('variation_type_option_ids', json_encode($optionIds))
+            ->first();
+
+        if ($cartItem) {
+            $cartItem->update([
+                'quantity' => DB::raw('quantity + ' . $quantity)
+            ]);
+        } else {
+            CartItem::create([
+                'user_id' => $userId,
+                'product_id' => $productId,
+                'quantity' => $quantity,
+                'price' => $price,
+                'variation_type_option_ids' => $optionIds,
+            ]);
+        }
     }
 
     protected function saveItemToCookies(int $productId, int $quantity, float $price, array $optionIds): void
     {
+        $cartItems = $this->getCartItemsFromCookies();
+        ksort($optionIds);
 
+        $itemKey = $productId . '_' . json_encode($optionIds);
+
+        if (isset($cartItems[$itemKey])) {
+            $cartItems[$itemKey]['quantity'] += $quantity;
+            $cartItems[$itemKey]['price'] = $price;
+        } else {
+            $cartItems[$itemKey] = [
+                'id' => \Illuminate\Support\Str::uuid(),
+                'product_id' => $productId,
+                'quantity' => $quantity,
+                'price' => $price,
+                'option_ids' => $optionIds,
+            ];
+        }
+
+        Cookie::queue(self::COOKIE_NAME, json_encode($cartItems), self::COOKIE_LIFETIME);
     }
 
     protected function removeItemFromDatabase(int $productId, array $optionIds): void
     {
+        $userId = Auth::id();
+        ksort($optionIds);
+
+        CartItem::where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->where('variation_type_option_ids', json_encode($optionIds))
+            ->delete();
     }
     protected function removeItemFromCookies(int $productId, array $optionIds): void
     {
+        $cartItems = $this->getCartItemsFromCookies();
+        ksort($optionIds);
+        $cartKey = $productId . '_' . json_encode($optionIds);
+
+        unset($cartItems[$cartKey]);
+
+        Cookie::queue(self::COOKIE_NAME, json_encode($cartItems), self::COOKIE_LIFETIME);
     }
     protected function getCartItemsFromDatabase()
     {
+        $userId = Auth::id();
+        $cartItems = CartItem::where('user_id', $userId)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'quantity' => $item->quantity,
+                    'price' => $item->price,
+                    'option_ids' => $item->variation_type_option_ids,
+                ];
+            })
+            ->toArray();
+
+        return $cartItems;
     }
     protected function getCartItemsFromCookies()
     {
+        $cartItems = json_decode(Cookie::get(self::COOKIE_NAME, '[]'), true);
+
+        return array_values($cartItems);
     }
 
 }
