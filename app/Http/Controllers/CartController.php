@@ -31,7 +31,7 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1']
         ]);
 
-        $cartService->addItemToCart($product, $data['quantitty'], $data['option_ids']);
+        $cartService->addItemToCart($product, $data['quantity'], $data['option_ids']);
 
         return back()->with('success', 'Product added to cart successfully!');
     }

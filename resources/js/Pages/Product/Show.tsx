@@ -132,7 +132,7 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
             <div className="flex join mb-4">
               {type.options.map(option => (
                 <input
-                  onClick={() => chooseOption(type.id, option)}
+                  onChange={() => chooseOption(type.id, option)}
                   key={option.id}
                   className="join-item btn"
                   type="radio"
