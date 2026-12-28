@@ -42,7 +42,7 @@ class Product extends Model implements HasMedia
         return $query->where('status', ProductStatusEnum::Published);
     }
 
-    public function scopeForWebstie(Builder $query)
+    public function scopeForWebsite(Builder $query)
     {
         return $query->published();
     }

@@ -122,6 +122,7 @@ class CartService
             return $this->cachedCartItem;
 
         } catch (\Exception $e) {
+            // throw $e;
             Log::error($e->getMessage() . PHP_EOL . $e->getTraceAsString());
         }
         return [];
@@ -205,6 +206,7 @@ class CartService
     protected function saveItemToCookies(int $productId, int $quantity, float $price, array $optionIds): void
     {
         $cartItems = $this->getCartItemsFromCookies();
+        // dd($cartItems, $productId, $quantity, $price, $optionIds);
         ksort($optionIds);
 
         $itemKey = $productId . '_' . json_encode($optionIds);

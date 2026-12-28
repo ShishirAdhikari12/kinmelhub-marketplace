@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\RolesEnum;
+use App\Enums\VendorStatusEnum;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -21,11 +22,18 @@ class UserSeeder extends Seeder
             'password' => bcrypt('ram@12345'),
         ])->assignRole(RolesEnum::User->value);
 
-        User::factory()->create([
+        $vendor = User::factory()->create([
             'name' => 'Vendor Vendor',
             'email' => 'vendor@example.com',
             'password' => bcrypt('vendor@12345'),
-        ])->assignRole(RolesEnum::Vendor->value);
+        ]);
+        $vendor->assignRole(RolesEnum::Vendor->value);
+        $vendor::factory()->create([
+            'user_id' => $vendor->id,
+            'status' => VendorStatusEnum::Approved->value,
+            'store_name' => 'Vendor Store',
+            'store_address' => fake()->address,
+        ]);
 
         User::factory()->create([
             'name' => 'Admin',

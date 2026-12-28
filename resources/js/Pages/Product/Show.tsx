@@ -120,7 +120,7 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
               {type.options.map(option => (
                 <div onClick={() => chooseOption(type.id, option)} key={option.id}>
                   {option.images[0] ?
-                    <img src={option.images[0].thumb} alt={option.name} className={'w-[50px] ' + (selectedOptions[type.id]?.id === option.id ? 'outline outline-4 outline-primary' : '')} />
+                    <img src={option.images[0].thumb} alt={option.name} className={'w-12.5 ' + (selectedOptions[type.id]?.id === option.id ? 'outline outline-4 outline-primary' : '')} />
                     : <span>{option.name}</span>
                   }
                 </div>
