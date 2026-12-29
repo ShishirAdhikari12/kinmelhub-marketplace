@@ -31,18 +31,18 @@ const MiniCartDropdown = () => {
                       className="w-10 h-10 object-cover rounded"
                     />
                     <div className="ml-2">
-                      <p className="font-bold">{item.title}</p>
-                      <p className="text-sm font-bold text-gray-300">Qty: {item.quantity}</p>
+                      <p className="font-semibold text-sm">{item.title}</p>
+                      <p className="text-xs">Qty: {item.quantity}</p>
                     </div>
                   </Link>
-                  <div className="font-bold text-info w-fit"><CurrencyFormatter amount={item.price * item.quantity} /></div>
+                  <div className="font-bold textarea-primary w-fit"><CurrencyFormatter amount={item.price * item.quantity} /></div>
                 </div>
               ))
             )}
           </div>
 
-          <span className="text-info text-xl font-bold">
-            Subtotal:<CurrencyFormatter amount={totalPrice} />
+          <span className="text-sm font-bold">
+            Subtotal: <CurrencyFormatter amount={totalPrice} />
           </span>
           <div className="card-actions">
             <Link href={route('cart.index')} className="btn btn-primary btn-block">

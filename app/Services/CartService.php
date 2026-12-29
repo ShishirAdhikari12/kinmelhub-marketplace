@@ -20,10 +20,10 @@ class CartService
 
     public function addItemToCart(Product $product, int $quantity = 1, $optionIds = null)
     {
-        if($optionIds === null) {
+        if ($optionIds === null) {
             $optionIds = $product->variationTypes
-            ->mapWithKeys(fn(VariationType $type) => [$type->id => $type->options[0]?->id])
-            ->toArray();
+                ->mapWithKeys(fn(VariationType $type) => [$type->id => $type->options[0]?->id])
+                ->toArray();
         }
 
         $price = $product->getPriceForOptions($optionIds);
@@ -38,7 +38,7 @@ class CartService
 
     public function updateItemQuantity(int $productId, int $quantity, $optionIds = null)
     {
-        if(Auth::check()) {
+        if (Auth::check()) {
             $this->updateItemQuantityInDatabase($productId, $quantity, $optionIds);
         } else {
             $this->updateItemQuantityInCookies($productId, $quantity, $optionIds);
@@ -48,7 +48,7 @@ class CartService
 
     public function removeItemFromCart(int $productId, $optionIds = null)
     {
-        if(Auth::check()) {
+        if (Auth::check()) {
             $this->removeItemFromDatabase($productId, $optionIds);
         } else {
             $this->removeItemFromCookies($productId, $optionIds);
@@ -270,6 +270,23 @@ class CartService
         $cartItems = json_decode(Cookie::get(self::COOKIE_NAME, '[]'), true);
 
         return array_values($cartItems);
+    }
+
+    public function getCartItemsGrouped(): array
+    {
+        $cartItems = $this->getCartItems();
+        // dd($cartItems[0]);
+
+        return collect($cartItems)
+            ->groupBy(fn($item) => $item['user']['id'])
+            ->map(fn($items, $userId) => [
+                'user' => $items->first()['user'],
+                'items' => $items->toArray(),
+                'totalQuantity' => $items->sum('quantity'),
+                'totalPrice' => $items->sum(fn($item) => $item['quantity'] * $item['price'])
+
+            ])
+            ->toArray();
     }
 
 }
