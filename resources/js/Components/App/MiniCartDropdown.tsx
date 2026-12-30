@@ -1,8 +1,9 @@
 import { Link, usePage } from "@inertiajs/react";
 import CurrencyFormatter from "../Core/CurrencyFormatter";
+import { productRoute } from "@/helpers";
 
 const MiniCartDropdown = () => {
-  const { totalPrice, totalQuantity, cartItems } = usePage().props;
+  const { totalPrice, totalQuantity, miniCartItems } = usePage().props;
   return (
     <div className="dropdown dropdown-end mr-2">
       <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
@@ -19,12 +20,12 @@ const MiniCartDropdown = () => {
 
 
           <div className="my-4 w-full overflow-y-auto max-h-48">
-            {cartItems.length === 0 ? (
+            {miniCartItems.length === 0 ? (
               <p className="text-gray-500">Your cart is empty</p>
             ) : (
-              cartItems.map((item) => (
+              miniCartItems.map((item) => (
                 <div key={item.id} className="flex w-full items-center justify-between py-2 border-b border-gray-500 ">
-                  <Link href={route('product.show', item.slug)} className="flex items-center">
+                  <Link href={productRoute(item)} className="flex items-center">
                     <img
                       src={item.image}
                       alt={item.title}

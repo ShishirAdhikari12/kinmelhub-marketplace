@@ -69,4 +69,10 @@ class CartController extends Controller
 
         return back()->with('success', 'Product was removed from cart.');
     }
+
+
+    public function checkout()
+    {
+
+    }
 }
