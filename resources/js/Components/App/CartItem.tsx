@@ -24,6 +24,11 @@ const CartItem = ({ item }: { item: CartItemType }) => {
     router.put(route('cart.update', item.product_id), {
       quantity: ev.target.value,
       option_ids: item.option_ids
+    },{
+      preserveScroll:true,
+      onError:(error)=>{
+        setError(Object.values(error)[0])
+      }
     })
    }
 
@@ -66,10 +71,14 @@ const CartItem = ({ item }: { item: CartItemType }) => {
                 ></TextInput>
               </div>
               <button onClick={() => onDeleteClick()}
-                className="btn btn-sm btn-ghost">
+                className="btn btn-sm btn-outline">
                 Delete
               </button>
-              {/* <button className="btn btn-sm btn-ghost">Save for Later</button> */}
+              <button className="btn btn-sm btn-ghost">Save for Later</button>
+
+              <div className="font-bold text-lg">
+                <CurrencyFormatter amount={item.price * item.quantity}/>
+              </div>
             </div>
           </div>
 
