@@ -56,7 +56,7 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
   useEffect(() => {
     for (let type of product.variationTypes) {
       const selectedOptionId: number = variationOptions[type.id];
-      console.log(selectedOptionId, type.options)
+      // console.log(selectedOptionId, type.options)
       chooseOption(
         type.id,
         type.options.find(op => op.id == selectedOptionId) || type.options[0],
@@ -193,7 +193,7 @@ const Show = ({ product, variationOptions }: { product: Product, variationOption
     const idsMap = Object.fromEntries(
       Object.entries(selectedOptions).map(([typeId, option]: [string, VariationTypeOption]) => [typeId, option.id])
     )
-    console.log(idsMap)
+    // console.log(idsMap)
     form.setData('option_ids', idsMap)
   }, [selectedOptions]);
 

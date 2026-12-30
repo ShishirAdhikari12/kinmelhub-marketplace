@@ -32,7 +32,8 @@ const MiniCartDropdown = () => {
                       className="w-10 h-10 object-cover rounded"
                     />
                     <div className="ml-2">
-                      <p className="font-semibold text-sm">{item.title}</p>
+                      <h3 className="font-semibold text-sm">{item.title}</h3>
+
                       <p className="text-xs">Qty: {item.quantity}</p>
                     </div>
                   </Link>
